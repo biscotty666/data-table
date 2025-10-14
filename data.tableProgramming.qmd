@@ -1,0 +1,103 @@
+---
+title: "Programmin on data.table"
+format: gfm
+---
+
+```{r, setup, include=FALSE}
+knitr::opts_chunk$set(paged.print = FALSE)
+```
+
+
+```{r}
+#| message: false
+library(data.table)
+```
+
+# Substituting variables and names
+
+```{r}
+square <- function(x) x^2
+quote(
+  sqrt(square(a) + square(b))
+)
+```
+
+The goal is the make every name in the above call able to be passed as a parameter.
+
+```{r}
+substitute2(
+  outer(inner(var1) + inner(var2)),
+  env = list(
+    outer = "sqrt",
+    inner = "square",
+    var1 = "a",
+    var2 = "b"
+  )
+)
+```
+
+`substitute2` does not need to be called inside i, j, and by.
+
+Let’s use the iris data set as a demonstration. Just as an example, let’s pretend we want to compute the Sepal.Hypotenuse, treating the sepal width and length as if they were legs of a right triangle.
+
+```{r}
+DT <- as.data.table(iris)
+
+str(
+  DT[, outer(inner(var1) + inner(var2)),
+     env = list(
+       outer = "sqrt",
+       inner = "square",
+       var1 = "Sepal.Length",
+       var2 = "Sepal.Width"
+     )]
+)
+```
+
+Return as data.table
+
+```{r}
+DT[, .(Species, var1, var2, out = outer(inner(var1) + inner(var2))),
+   env = list(
+     outer = "sqrt",
+     inner = "square",
+     var1 = "Sepal.Length",
+     var2 = "Sepal.Width",
+     out = "Sepal.Hypotenuse"
+   )]
+```
+
+Substitution in i and keyby
+
+```{r}
+DT[filter_col %in% filter_val,
+   .(var1, var2, out = outer(inner(var1) + inner(var2))),
+   by = by_col,
+   env = list(
+     outer = "sqrt",
+     inner = "square",
+     var1 = "Sepal.Length",
+     var2 = "Sepal.Width",
+     out = "Sepal.Hypotenuse",
+     filter_col = "Species",
+     filter_val = I(c("versicolor", "virginica")),
+     by_col = "Species"
+   )][1:5]
+```
+
+variables and character values
+
+```{r}
+substitute(
+  rank(input, ties.method = ties),
+  env = list(input = as.name("Sepal.Width"), ties = "first")
+)
+```
+
+```{r}
+substitute(    # base R behaviour
+  rank(input, ties.method = ties),
+  env = list(input = as.name("Sepal.Width"), ties = "first")
+)
+```
+
