@@ -3,3 +3,5 @@
 R-vignettes.Rproj
 .direnv
 .envrc
+*Rproj
+data

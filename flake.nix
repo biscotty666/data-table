@@ -37,7 +37,12 @@
               languageserver
               lintr
               magrittr
+              tidyverse
+              readxl
+              pacman
               quarto #
+              xts
+              zoo
             ])
           ];
           shellHook = ''
